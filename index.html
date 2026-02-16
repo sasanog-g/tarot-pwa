@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>今日の1枚タロット</title>
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;max-width:680px;margin:24px auto;padding:0 16px;line-height:1.6}
+    .card{padding:16px;border:1px solid #ddd;border-radius:12px;margin:12px 0}
+    .muted{color:#666;font-size:13px}
+    button{padding:12px 14px;font-size:16px;margin:8px 8px 0 0;border-radius:10px;border:1px solid #ddd;background:#fff}
+  </style>
+</head>
+<body>
+  <h1>今日の1枚タロット（テスト）</h1>
+  <p class="muted" id="date"></p>
+
+  <div class="card">
+    <h2 id="title">読み込み中…</h2>
+    <p id="message"></p>
+
+    <h3>今日の一手</h3>
+    <p id="action"></p>
+
+    <h3>注意点</h3>
+    <p id="caution"></p>
+  </div>
+
+  <p class="muted">※この画面は動作確認用です。PWA “インストール” は公開URLができてから行います。</p>
+
+  <button id="copyBtn">相談文テンプレをコピー</button>
+  <button id="ctaBtn">ココナラへ（仮）</button>
+
+<script>
+  // ここに156個を入れる想定。まずはテスト用に数件だけ。
+  const data = [
+    { card:"愚者（正）", msg:"今日は軽さが武器。完璧より一歩目。", act:"小さく試す。5分で着手。", caution:"勢いだけで約束しすぎない。" },
+    { card:"魔術師（正）", msg:"素材は揃っています。言葉にして形に。", act:"手元の道具で1つ完成させる。", caution:"同時に広げすぎない。" },
+    { card:"女教皇（逆）", msg:"情報過多で迷いやすい日。直感が鈍りがち。", act:"判断基準を1つに絞る。", caution:"他人の意見に飲まれない。" },
+    { card:"戦車（正）", msg:"突破力が出ます。やると決めたら前進。", act:"優先順位1位だけ処理する。", caution:"強引さで摩擦を作らない。" },
+    { card:"恋人（逆）", msg:"選択でブレやすい日。どちらも正解に見える。", act:"“今の目的”に合う方を選ぶ。", caution:"先延ばしの言い訳にしない。" }
+  ];
+
+  function todayKey(){
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,"0");
+    const day = String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  }
+
+  // 安定した疑似乱数（同じ日なら同じ結果）
+  function hash(str){
+    let h = 2166136261;
+    for(let i=0;i<str.length;i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0);
+  }
+
+  const key = todayKey();
+  document.getElementById("date").textContent = `日付：${key}`;
+  const idx = hash(key) % data.length;
+  const it = data[idx];
+
+  document.getElementById("title").textContent = it.card;
+  document.getElementById("message").textContent = it.msg;
+  document.getElementById("action").textContent = it.act;
+  document.getElementById("caution").textContent = it.caution;
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    const text = `【今日の1枚】${it.card}\n\n【状況】（ここに状況を書いてください）\n【悩み】（ここに悩みを書いてください）\n【聞きたいこと】（例：恋愛/仕事/人間関係での最善手）`;
+    try{
+      await navigator.clipboard.writeText(text);
+      alert("コピーしました");
+    }catch(e){
+      alert("コピーできませんでした（ブラウザ権限の可能性）");
+    }
+  });
+
+  document.getElementById("ctaBtn").addEventListener("click", () => {
+    // TODO: 母上のココナラURLに差し替え
+    alert("ここは後でココナラURLに差し替えます");
+  });
+</script>
+</body>
+</html>
